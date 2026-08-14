@@ -203,14 +203,14 @@ class MiddleRecoveryProcessor:
             batch_text = "\n\n".join([c.content for c in batch])
 
             extraction_prompt = f"""Read these document sections and extract ONLY information relevant to answering:
-Question: {query}
+            Question: {query}
 
-Sections:
-{batch_text}
+            Sections:
+            {batch_text}
 
-If relevant information is found, state it clearly. If not, say "No relevant information in this section."
+            If relevant information is found, state it clearly. If not, say "No relevant information in this section."
 
-Relevant information:"""
+            Relevant information:"""
 
             response = self.llm_client.generate(extraction_prompt, max_tokens=1000)
             info = response.text.strip()
@@ -257,11 +257,11 @@ Relevant information:"""
                 batch_text = "\n\n".join([f"[Section at {int(c.position*100)}%]: {c.content[:500]}" for c, _ in batch])
 
                 compress_prompt = f"""Compress these document sections into brief summaries (1-2 sentences each).
-Keep any information that might relate to: {query}
+                Keep any information that might relate to: {query}
 
-{batch_text}
+                {batch_text}
 
-Compressed summaries:"""
+                Compressed summaries:"""
 
                 response = self.llm_client.generate(compress_prompt, max_tokens=400)
                 compressed_summaries.append(response.text.strip())
@@ -373,8 +373,7 @@ Compressed summaries:"""
 
     def apply_reranking(self, chunks: List[TextChunk], query: str) -> str:
         """
-        Reranking Prompt: Place most relevant docs first and last.
-        Strategic placement exploits primacy and recency bias in LLMs.
+        This is similar to - relevance_restructuring (Used before) 
         """
         # Score all chunks
         scored_chunks = []
@@ -909,10 +908,10 @@ def answer_question(pdf_text: str, question: str, strategy: str = "combined",
             if extracted_facts:
                 reduce_prompt = f"""Using ONLY these extracted facts from a document, answer the question: "{question}"
 
-Extracted Facts:
-{extracted_facts}
+            Extracted Facts:
+            {extracted_facts}
 
-Provide a detailed, comprehensive answer. Synthesize information from all the extracted facts:"""
+            Provide a detailed, comprehensive answer. Synthesize information from all the extracted facts:"""
 
                 response = client.generate(reduce_prompt, system_prompt=processor.get_system_prompt("map_reduce"))
 
@@ -925,6 +924,9 @@ Provide a detailed, comprehensive answer. Synthesize information from all the ex
                     "latency": time.time() - start_time,
                     "strategy_explanation": "Map-Reduce: extracted facts per chunk, then synthesized final answer"
                 }
+
+            # COMBINED STRATEAGY -----
+            
             else:
                 context = processor.apply_combined_strategy(chunks, question)
                 system_prompt = processor.get_system_prompt("combined")
@@ -936,12 +938,12 @@ Provide a detailed, comprehensive answer. Synthesize information from all the ex
             if extracted:
                 final_prompt = f"""Based on the following extracted information from a document, answer this question:
 
-Question: {question}
+                Question: {question}
 
-Extracted Information:
-{extracted}
+                Extracted Information:
+                {extracted}
 
-Provide a clear, complete answer:"""
+                Provide a clear, complete answer:"""
 
                 response = client.generate(final_prompt, system_prompt=processor.get_system_prompt("chunked_reading"))
 
