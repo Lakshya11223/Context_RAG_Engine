@@ -325,7 +325,7 @@ class PARARetriever:
             positions, gamma, correction_type=correction_type
         )
 
-        # PARA combined score
+        # The Formula
         final_scores = alpha * semantic_scores + beta * pos_corrections
 
         results = []
@@ -428,7 +428,7 @@ class PARARetriever:
         for level_name, level_chunks in granularities.items():
             if not level_chunks:
                 continue
-            scored = self.score_chunks(query, level_chunks, alpha, beta)
+            scored = self.score_chunks(query, level_chunks, alpha, beta) # para scoring 
             all_candidates.extend(scored[:k_per_level])
 
         # Deduplicate: if two chunks overlap >50% in words, keep the higher-scored one
@@ -525,3 +525,91 @@ class PARARetriever:
         parts.append("\nProvide a detailed answer using information from any section:")
 
         return "\n".join(parts), avg_semantic
+
+
+
+### ++++++++ Flow - Chart ++++++++++++++++++++
+
+# first we hae to know what each function works 
+
+# _get_model(model_name)-----------
+#  Loads and caches the SentenceTransformer model used to create text embeddings.
+
+# _get_cross_encoder(model_name)------------
+#  Loads and caches the CrossEncoder model used to compare search queries directly with chunks.
+
+#====================================================================
+
+# semantic_chunk_text(...) ----------
+# it s main work is to devide the whole chunks into paragraphs and group them by their similarity 
+# by converting all paragraphs in to embedding , it compare embedding[i-1] with embedding[i] if they are similar keeps in same chunk otherwise seprate
+
+
+# multi_granularity_chunks(text, total_words) ---------
+# Generates chunks of text at three different sizes (sentences, paragraphs, and sections) at the same time
+# basically a dictionary -- results = {
+#                                      sentance : All sentances in paragraphs
+#                                      paragraphs : all para in pdf
+#                                      chunks : all 500 word size chunks in pdf }
+
+# PARARetriever.embed_texts(texts)---------
+#  Converts a list of text paragraphs/chunks into numeric vector embeddings.
+
+# PARARetriever.embed_query(query)--------
+#  Converts the user's search question into a numeric vector embedding.
+
+# PARARetriever.compute_semantic_scores(...) ---------
+# Calculates the raw similarity score between the user's query embedding and the chunks' embeddings.
+
+# PARARetriever.compute_adaptive_gamma(...)-----------
+#  Determines how strong the position-bias adjustment should be based on the total length of the document.
+
+# =================================================================
+
+# PARARetriever.compute_position_bias_correction(...) -----------
+# this function calculate the one paret of our scoring formula i.e beta * yamma * sin(pi * positon)
+
+# PARARetriever.score_chunks(...) -----------
+# Calculates the final PARA score for each chunk by combining semantic similarity and position-bias correction.
+
+# means these 2 classes are responsible for para scoring 
+
+# =================================================================
+
+
+# PARARetriever.cross_encoder_rerank(...) -----------
+# Uses a high-accuracy cross-encoder model to re-score and re-order the top candidate chunks.
+# it is in-built library which directly compares the query  with chunks 
+
+# PARARetriever.retrieve_top_k(...)--------------
+# it retrive the top k chunks on the basis of rankings whose score is more this score is calculated by the para and cross encoder combined
+
+# PARARetriever.retrieve_multi_granularity(...) --------------
+# Finds the best matching sentences, paragraphs, and sections for a query and filters out overlapping duplicates.
+# basically multi_granularity class return all pdf in three parts  it finds k best sentances , k best paras , k best chunks ok 
+# here best means those which are associated with user query
+
+# PARARetriever.build_para_context(...)------------------------
+
+#  Selects the top-scoring chunks, removes duplicates, and formats them into a clean prompt template for the LLM to read.
+
+
+
+
+##  user uploads pdf ---->> [semantic_chunk_text] --->>> 
+
+## {now we have something -> TestChunk(
+                        #             content=chunk_text,
+                        #             doc_id=f"chunk_{len(chunks)}",
+                        #             position=position,
+                        #             granularity="paragraph",
+                        #         )}
+
+## now we have 2 classes simple scorer and multigranulity scorer 
+## we use them to rank 
+## for finding k-score -> we go for semantic_chunk_text->> score_chunks --->> cross_encoder(optional) --> find k important 
+## for finding with mltigranulity -->> first to a class which forms three classes ->> multi_granularity_chunks -->> multi_granulity_scorer 
+
+## then top k results are added to form and removed duplicate for getting results
+
+
