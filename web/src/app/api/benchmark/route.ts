@@ -24,7 +24,7 @@ export async function POST(request: NextRequest) {
 
     const projectRoot = join(process.cwd(), '..');
     const pythonScript = join(projectRoot, 'process_pdf.py');
-    const pythonBin = join(projectRoot, 'venv', 'bin', 'python3');
+    const pythonBin = join(projectRoot, 'venv', 'Scripts', 'python.exe');
     const uploadsDir = join(projectRoot, 'data', 'uploads');
     const filepath = join(uploadsDir, filename);
 

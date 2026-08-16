@@ -17,7 +17,7 @@ export async function POST(request: NextRequest) {
     // We need a dummy file path since the script expects one, but kv_retrieval doesn't use it
     const projectRoot = join(process.cwd(), '..');
     const pythonScript = join(projectRoot, 'process_pdf.py');
-    const pythonBin = join(projectRoot, 'venv', 'bin', 'python3');
+   const pythonBin = join(projectRoot, 'venv', 'Scripts', 'python.exe');
     const dummyPath = join(projectRoot, 'README.md'); // Use any existing file
 
     const command = `"${pythonBin}" "${pythonScript}" "${dummyPath}" "kv_retrieval" "${numPairs}"`;
