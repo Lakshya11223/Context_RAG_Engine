@@ -4,7 +4,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import PDFUploader from '@/components/PDFUploader';
 import ChatInterface from '@/components/ChatInterface';
 import ChatHistory from '@/components/ChatHistory';
-import EvaluationDashboard from '@/components/EvaluationDashboard';
+// import EvaluationDashboard from '@/components/EvaluationDashboard';
 import ThemeToggle from '@/components/ThemeToggle';
 import Logo from '@/components/Logo';
 import { useToast } from '@/components/Toast';
@@ -51,7 +51,9 @@ export default function Home() {
   const [isLoading, setIsLoading] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [isSummarizing, setIsSummarizing] = useState(false);
-  const [selectedStrategy, setSelectedStrategy] = useState<Strategy>('combined');
+  // const [selectedStrategy, setSelectedStrategy] = useState<Strategy>('combined');
+   const [selectedStrategy, setSelectedStrategy] = useState<Strategy>('para');
+
   const [chunkSummaries, setChunkSummaries] = useState<ChunkSummary[]>([]);
   const [showCompareModal, setShowCompareModal] = useState(false);
   const [showBenchmarkModal, setShowBenchmarkModal] = useState(false);
@@ -63,7 +65,7 @@ export default function Home() {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [summaryData, setSummaryData] = useState<SummaryData | null>(null);
   const [showExportMenu, setShowExportMenu] = useState(false);
-  const [showEvalDashboard, setShowEvalDashboard] = useState(false);
+  // const [showEvalDashboard, setShowEvalDashboard] = useState(false);
 
   // Chat history
   const [savedChats, setSavedChats] = useState<SavedChat[]>([]);
@@ -382,9 +384,9 @@ export default function Home() {
 
   const featureCards = [
     { title: 'Smart Chunking', desc: 'Position-aware document splitting with overlap detection', icon: Layers, gradient: 'from-blue-500/10 to-cyan-500/10', border: 'hover:border-blue-500/30', iconColor: 'text-blue-400' },
-    { title: 'Middle Recovery', desc: '10 strategies to recover content LLMs typically miss', icon: Target, gradient: 'from-orange-500/10 to-red-500/10', border: 'hover:border-orange-500/30', iconColor: 'text-orange-400' },
-    { title: 'Strategy Comparison', desc: 'Run queries across all strategies and compare results', icon: GitCompare, gradient: 'from-purple-500/10 to-pink-500/10', border: 'hover:border-purple-500/30', iconColor: 'text-purple-400' },
-    { title: 'Needle Benchmark', desc: 'Test retrieval accuracy at every document position', icon: Search, gradient: 'from-emerald-500/10 to-teal-500/10', border: 'hover:border-emerald-500/30', iconColor: 'text-emerald-400' },
+      { title: 'Middle Recovery', desc: 'PARA helps find content in the middle that LLMs miss', icon: Target, gradient: 'from-orange-500/10 to-red-500/10', border: 'hover:border-orange-500/30', iconColor: 'text-orange-400' },
+  { title: 'Strategy Comparison', desc: 'Run one question through 4 strategies and compare', icon: GitCompare, gradient: 'from-purple-500/10 to-pink-500/10', border: 'hover:border-purple-500/30', iconColor: 'text-purple-400' },
+  { title: 'Needle Benchmark', desc: 'Test retrieval at 7 positions in the document', icon: Search, gradient: 'from-emerald-500/10 to-teal-500/10', border: 'hover:border-emerald-500/30', iconColor: 'text-emerald-400' },
   ];
 
   return (
@@ -461,13 +463,7 @@ export default function Home() {
                 <FlaskConical className="w-4 h-4 text-emerald-400" />
                 Run Benchmark
               </button>
-              <button
-                onClick={() => setShowEvalDashboard(true)}
-                className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg hover:bg-claude-surface-hover text-claude-text-secondary hover:text-claude-text transition-colors text-sm"
-              >
-                <Target className="w-4 h-4 text-blue-400" />
-                Position Recovery Test
-              </button>
+              
             </div>
           )}
 
@@ -589,7 +585,7 @@ export default function Home() {
                     {/* Badge */}
                     <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-claude-surface border border-claude-border mb-6">
                       <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                      <span className="text-xs text-claude-text-secondary">Powered by Groq Llama 3.3 70B</span>
+                      <span className="text-xs text-claude-text-secondary">Powered by Groq and Gemini</span>
                     </div>
 
                     <div className="flex justify-center mb-5">
@@ -764,7 +760,7 @@ export default function Home() {
               {!benchmarkResults && !isBenchmarking && (
                 <div className="space-y-4">
                   <p className="text-sm text-claude-text-secondary">
-                    Insert a &quot;needle&quot; fact at different positions and measure how well strategies find it.
+                  Insert a &quot;needle&quot; fact at different positions and check whether Baseline and PARA find it.
                   </p>
                   <div className="flex gap-2 flex-wrap">
                     {[10, 25, 40, 50, 60, 75, 90].map((pos) => (
@@ -806,11 +802,14 @@ export default function Home() {
                       <p className="text-xs text-claude-text-muted mt-0.5">Baseline</p>
                     </div>
                     <div className="bg-emerald-500/8 border border-emerald-500/20 rounded-xl p-3.5 text-center">
-                      <p className="text-2xl font-bold text-emerald-400">{benchmarkResults.summary.combinedAccuracy}%</p>
-                      <p className="text-xs text-claude-text-muted mt-0.5">Combined</p>
+                      {/* <p className="text-2xl font-bold text-emerald-400">{benchmarkResults.summary.combinedAccuracy}%</p>
+                      <p className="text-xs text-claude-text-muted mt-0.5">Combined</p> */}
+                      <p className="text-2xl font-bold text-emerald-400">{benchmarkResults.summary.paraAccuracy}%</p>
+                      <p className="text-xs text-claude-text-muted mt-0.5">PARA</p>
                     </div>
                     <div className="bg-purple-500/8 border border-purple-500/20 rounded-xl p-3.5 text-center">
-                      <p className="text-2xl font-bold text-purple-400">+{benchmarkResults.summary.improvement}%</p>
+                      {/* <p className="text-2xl font-bold text-purple-400">+{benchmarkResults.summary.improvement}%</p> */}
+                       <p className="text-2xl font-bold text-purple-400">{benchmarkResults.summary.improvement > 0 ? '+' : ''}{benchmarkResults.summary.improvement}%</p>
                       <p className="text-xs text-claude-text-muted mt-0.5">Improvement</p>
                     </div>
                   </div>
@@ -844,8 +843,11 @@ export default function Home() {
                             <span className={result.baselineFound ? 'text-emerald-400' : 'text-red-400'}>
                               Baseline {result.baselineFound ? '\u2713' : '\u2717'}
                             </span>
-                            <span className={result.combinedFound ? 'text-emerald-400' : 'text-red-400'}>
-                              Combined {result.combinedFound ? '\u2713' : '\u2717'}
+                            {/* <span className={result.combinedFound ? 'text-emerald-400' : 'text-red-400'}>
+                              Combined {result.combinedFound ? '\u2713' : '\u2717'} */}
+                            {/* </span> */}
+                             <span className={result.paraFound ? 'text-emerald-400' : 'text-red-400'}>
+                              PARA {result.paraFound ? '\u2713' : '\u2717'}
                             </span>
                             {result.recoverySuccess && (
                               <span className="text-purple-400 text-xs font-medium">Recovered</span>
@@ -877,11 +879,7 @@ export default function Home() {
         </div>
       )}
       {/* Evaluation Dashboard */}
-      <EvaluationDashboard
-        isOpen={showEvalDashboard}
-        onClose={() => setShowEvalDashboard(false)}
-        filename={uploadedFilename || undefined}
-      />
+    
     </div>
   );
 }

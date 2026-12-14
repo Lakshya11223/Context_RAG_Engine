@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { writeFile, mkdir } from 'fs/promises';
-import { join } from 'path';
+import { basename, join } from 'path';
 import { existsSync } from 'fs';
 
 export async function POST(request: NextRequest) {
@@ -34,7 +34,8 @@ export async function POST(request: NextRequest) {
     const buffer = Buffer.from(bytes);
 
     const timestamp = Date.now();
-    const filename = `${timestamp}_${file.name}`;
+    // const filename = `${timestamp}_${file.name}`;
+    const filename = `${timestamp}_${basename(file.name)}`;
     const filepath = join(uploadsDir, filename);
 
     await writeFile(filepath, buffer);
